@@ -270,11 +270,11 @@
       </div>
     </section>
 
-    <!-- Main Workspace: Block 2 Map (Left) + Block 3 List/Detail Panel (Right) -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0 items-start lg:items-stretch">
+    <!-- Main Workspace: Block 2 Map (Top) + Block 3 List/Detail Panel (Always Below) -->
+    <main class="flex flex-col gap-3 flex-1 min-h-0">
 
-      <!-- Block 2: Map Container (Collapsible) -->
-      <section id="mapBlock" class="lg:col-span-8 bg-[var(--card)] border border-[var(--card-border)] rounded-xl overflow-hidden flex flex-col min-h-[420px] sm:min-h-[520px] lg:min-h-[620px] relative">
+      <!-- Block 2: Map Container (Collapsible, always full width on top) -->
+      <section id="mapBlock" class="w-full bg-[var(--card)] border border-[var(--card-border)] rounded-xl overflow-hidden flex flex-col min-h-[420px] sm:min-h-[520px] lg:min-h-[580px] relative">
         <div id="mapHeaderBar" class="px-3 py-2 border-b border-[var(--card-border)] flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-xs font-semibold text-[var(--foreground)] whitespace-nowrap">Mapa Interactivo</span>
@@ -399,8 +399,8 @@
 
       </section>
 
-      <!-- Block 3: Side Panel — Directory / Yard Detail (Collapsible) -->
-      <aside id="sideBlock" class="lg:col-span-4 bg-[var(--card)] border border-[var(--card-border)] rounded-xl flex flex-col overflow-hidden max-h-[600px] lg:max-h-[680px]">
+      <!-- Block 3: Directory / Yard Detail (Collapsible, always below the map) -->
+      <aside id="sideBlock" class="w-full bg-[var(--card)] border border-[var(--card-border)] rounded-xl flex flex-col overflow-hidden">
         <div id="sideHeaderBar" class="px-3 py-2 border-b border-[var(--card-border)] flex items-center justify-between gap-2 shrink-0">
           <span id="sideBlockTitle" class="text-xs font-semibold text-[var(--foreground)] truncate">Directorio de Campas</span>
           <button id="btnToggleSide" type="button" aria-expanded="true"
@@ -411,7 +411,7 @@
 
         <div id="sideBody" class="flex flex-col flex-1 min-h-0">
           <!-- List View -->
-          <div id="listPanel" class="flex flex-col h-full min-h-0">
+          <div id="listPanel" class="flex flex-col min-h-0">
             <div class="px-3 py-2 border-b border-[var(--card-border)] flex items-center justify-between gap-2 shrink-0">
               <span id="listTitle" class="text-xs font-medium text-[var(--muted-foreground)]">296 campas</span>
               <select id="sortSelect" aria-label="Ordenar lista"
@@ -426,13 +426,13 @@
                 <option value="year">Año (más reciente)</option>
               </select>
             </div>
-            <div id="yardList" class="flex-1 overflow-y-auto divide-y divide-[var(--card-border)]">
+            <div id="yardList" class="p-2.5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 max-h-[520px] overflow-y-auto">
               <!-- Populated by JS -->
             </div>
           </div>
 
           <!-- Detail View -->
-          <div id="detailPanel" class="hidden flex-col h-full min-h-0">
+          <div id="detailPanel" class="hidden flex-col min-h-0">
             <div class="px-3 py-2 border-b border-[var(--card-border)] flex items-center justify-between gap-2 shrink-0">
               <button id="btnBackList" type="button"
                 class="text-xs font-medium text-[var(--link)] hover:underline flex items-center gap-1 cursor-pointer">
@@ -443,7 +443,7 @@
                 Centrar en mapa
               </button>
             </div>
-            <div id="detailBody" class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+            <div id="detailBody" class="p-3.5">
               <!-- Populated by JS -->
             </div>
           </div>
@@ -1996,7 +1996,7 @@
     });
 
     if (!sorted.length) {
-      yardList.innerHTML = `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">No hay campas que coincidan con los filtros actuales.</div>`;
+      yardList.innerHTML = `<div class="col-span-full p-6 text-center text-xs text-[var(--muted-foreground)]">No hay campas que coincidan con los filtros actuales.</div>`;
       return;
     }
 
@@ -2015,7 +2015,7 @@
       const urbBadge = `<span class="text-[10px] font-medium px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">Urb ${Math.round(y.urban.score)}/100</span>`;
       return `
         <button type="button" data-idx="${y.idx}"
-          class="w-full text-left px-3 py-2.5 hover:bg-[var(--secondary)] transition flex items-start justify-between gap-2 cursor-pointer ${isSel ? 'bg-[var(--secondary)]' : ''}">
+          class="w-full text-left px-3 py-2.5 rounded-lg border transition flex items-start justify-between gap-2 cursor-pointer ${isSel ? 'bg-[var(--secondary)] bdr-primary' : 'bg-[var(--background)] border-[var(--card-border)] hover:bg-[var(--secondary)]'}">
           <div class="flex items-start gap-2 min-w-0">
             <span class="inline-block w-2.5 h-2.5 rounded-full mt-1 shrink-0" style="background:${col}"></span>
             <div class="min-w-0">
@@ -2576,89 +2576,97 @@
     `;
 
     detailBody.innerHTML = `
-      <div>
-        <div class="flex items-start justify-between gap-2">
-          <h2 class="text-sm font-semibold text-[var(--foreground)] leading-snug">${esc(y.name)}</h2>
-          ${y.yardNumber ? `<span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0">Yard #${esc(y.yardNumber)}</span>` : ''}
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+        <!-- Left column: Identity, Metrics, Urban Consolidation & Notes -->
+        <div class="lg:col-span-6 space-y-3.5 min-w-0">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)] leading-snug">${esc(y.name)}</h2>
+              ${y.yardNumber ? `<span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0">Yard #${esc(y.yardNumber)}</span>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 mt-2">
+              <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(TYPE_ES[y.yardType] || y.yardType)}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full border ${ownBadgeCls}">${esc(OWN_ES[y.ownership])}</span>
+            </div>
+          </div>
+
+          <!-- Location & Coordinates -->
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 space-y-1.5 text-xs">
+            <div class="text-[var(--foreground)] font-medium">${esc(fullAddr || y.countryEs)}</div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
+              <span class="font-mono tabular-nums">${y.lat.toFixed(5)}, ${y.lng.toFixed(5)}</span>
+              <span class="font-medium ${precBadgeCls}">● ${esc(PREC_ES[y.precision])}</span>
+            </div>
+          </div>
+
+          <!-- 4 Metric Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-xs text-[var(--muted-foreground)]">Superficie</div>
+              ${y.acres != null
+                ? `<div class="text-sm font-semibold tabular-nums text-[var(--foreground)] mt-0.5">${fmtArea(y.acres)}</div>
+                   <div class="text-xs text-[var(--muted-foreground)] tabular-nums">${fmtAreaAlt(y.acres)}</div>`
+                : y.poly
+                  ? `<div class="text-sm font-semibold tabular-nums text-[var(--success)] mt-0.5">${fmtArea(y.poly.acres, true)}</div>
+                     <div class="text-xs text-[var(--muted-foreground)] tabular-nums">Medida polígono real</div>`
+                  : `<div class="text-xs text-[var(--muted-foreground)] mt-1 italic">No publicado individualmente</div>`}
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-xs text-[var(--muted-foreground)]">Capacidad</div>
+              ${y.capacity != null
+                ? `<div class="text-sm font-semibold tabular-nums text-[var(--foreground)] mt-0.5">${y.capacity.toLocaleString('es-ES')}</div>
+                   <div class="text-xs text-[var(--muted-foreground)]">vehículos</div>`
+                : `<div class="text-xs text-[var(--muted-foreground)] mt-1 italic">No publicada</div>`}
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-xs text-[var(--muted-foreground)]">Régimen</div>
+              <div class="text-xs font-semibold text-[var(--foreground)] mt-1">${esc(OWN_ES[y.ownership])}</div>
+              ${y.ownership === 'unknown' ? `<div class="text-xs text-[var(--muted-foreground)] mt-0.5">&gt;90–96% global propia</div>` : ''}
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-xs text-[var(--muted-foreground)]">Año compra / apertura</div>
+              ${y.year != null
+                ? `<div class="text-sm font-semibold tabular-nums text-[var(--foreground)] mt-0.5">${y.year}</div>`
+                : `<div class="text-xs text-[var(--muted-foreground)] mt-1 italic">No publicado</div>`}
+            </div>
+          </div>
+
+          <!-- Urban Consolidation Block (all 296 yards) -->
+          ${urbanHtml}
+
+          ${y.notes ? `
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 space-y-1">
+            <div class="text-xs font-semibold text-[var(--foreground)]">Notas de investigación</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(y.notes)}</p>
+          </div>` : ''}
+
+          ${sourcesHtml}
         </div>
-        <div class="flex flex-wrap items-center gap-1.5 mt-2">
-          <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(TYPE_ES[y.yardType] || y.yardType)}</span>
-          <span class="text-xs px-2 py-0.5 rounded-full border ${ownBadgeCls}">${esc(OWN_ES[y.ownership])}</span>
+
+        <!-- Right column: Real Parcel Polygon / Historical Comparator, Land Valuation & Satellite Layers -->
+        <div class="lg:col-span-6 space-y-3.5 min-w-0">
+          <!-- Real Parcel Polygon Block (74 yards) -->
+          ${renderRealPolygonBlock(y)}
+
+          <!-- Land Valuation Collapsible Accordion -->
+          ${renderLandValuationAccordion(y)}
+
+          <!-- Satellite & Historical Urban Layers (all 296 yards) -->
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+            <div class="text-xs font-semibold text-[var(--foreground)]">Capas Satélite e Histórico Urbano</div>
+            ${(y.poly && y.poly.pb)
+              ? `<button type="button" id="btnCompareFromSatBox"
+                   class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+                   🛰️ Comparador ${esc(y.poly.pb.dOld.slice(0, 4))} ↔ ${esc(y.poly.pb.dNew.slice(0, 4))} (en Polígono Real)
+                 </button>`
+              : `<a href="${wbSwipeUrl}" target="_blank" rel="noopener noreferrer"
+                   class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+                   🛰️ Comparador 2014↔2026 (Esri Wayback Swipe) ↗
+                 </a>`}
+            ${pnoaBtn}
+          </div>
         </div>
       </div>
-
-      <!-- Location & Coordinates -->
-      <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 space-y-1.5 text-xs">
-        <div class="text-[var(--foreground)] font-medium">${esc(fullAddr || y.countryEs)}</div>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
-          <span class="font-mono tabular-nums">${y.lat.toFixed(5)}, ${y.lng.toFixed(5)}</span>
-          <span class="font-medium ${precBadgeCls}">● ${esc(PREC_ES[y.precision])}</span>
-        </div>
-      </div>
-
-      <!-- 4 Metric Cards -->
-      <div class="grid grid-cols-2 gap-2">
-        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
-          <div class="text-xs text-[var(--muted-foreground)]">Superficie</div>
-          ${y.acres != null
-            ? `<div class="text-sm font-semibold tabular-nums text-[var(--foreground)] mt-0.5">${fmtArea(y.acres)}</div>
-               <div class="text-xs text-[var(--muted-foreground)] tabular-nums">${fmtAreaAlt(y.acres)}</div>`
-            : y.poly
-              ? `<div class="text-sm font-semibold tabular-nums text-[var(--success)] mt-0.5">${fmtArea(y.poly.acres, true)}</div>
-                 <div class="text-xs text-[var(--muted-foreground)] tabular-nums">Medida polígono real</div>`
-              : `<div class="text-xs text-[var(--muted-foreground)] mt-1 italic">No publicado individualmente</div>`}
-        </div>
-        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
-          <div class="text-xs text-[var(--muted-foreground)]">Capacidad</div>
-          ${y.capacity != null
-            ? `<div class="text-sm font-semibold tabular-nums text-[var(--foreground)] mt-0.5">${y.capacity.toLocaleString('es-ES')}</div>
-               <div class="text-xs text-[var(--muted-foreground)]">vehículos</div>`
-            : `<div class="text-xs text-[var(--muted-foreground)] mt-1 italic">No publicada</div>`}
-        </div>
-        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
-          <div class="text-xs text-[var(--muted-foreground)]">Régimen</div>
-          <div class="text-xs font-semibold text-[var(--foreground)] mt-1">${esc(OWN_ES[y.ownership])}</div>
-          ${y.ownership === 'unknown' ? `<div class="text-xs text-[var(--muted-foreground)] mt-0.5">&gt;90–96% global propia</div>` : ''}
-        </div>
-        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
-          <div class="text-xs text-[var(--muted-foreground)]">Año compra / apertura</div>
-          ${y.year != null
-            ? `<div class="text-sm font-semibold tabular-nums text-[var(--foreground)] mt-0.5">${y.year}</div>`
-            : `<div class="text-xs text-[var(--muted-foreground)] mt-1 italic">No publicado</div>`}
-        </div>
-      </div>
-
-      <!-- Urban Consolidation Block (all 296 yards) -->
-      ${urbanHtml}
-
-      <!-- Real Parcel Polygon Block (74 yards) -->
-      ${renderRealPolygonBlock(y)}
-
-      <!-- Land Valuation Collapsible Accordion -->
-      ${renderLandValuationAccordion(y)}
-
-      <!-- Satellite & Historical Urban Layers (all 296 yards) -->
-      <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 space-y-2">
-        <div class="text-xs font-semibold text-[var(--foreground)]">Capas Satélite e Histórico Urbano</div>
-        ${(y.poly && y.poly.pb)
-          ? `<button type="button" id="btnCompareFromSatBox"
-               class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
-               🛰️ Comparador ${esc(y.poly.pb.dOld.slice(0, 4))} ↔ ${esc(y.poly.pb.dNew.slice(0, 4))} (en Polígono Real)
-             </button>`
-          : `<a href="${wbSwipeUrl}" target="_blank" rel="noopener noreferrer"
-               class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
-               🛰️ Comparador 2014↔2026 (Esri Wayback Swipe) ↗
-             </a>`}
-        ${pnoaBtn}
-      </div>
-
-      ${y.notes ? `
-      <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 space-y-1">
-        <div class="text-xs font-semibold text-[var(--foreground)]">Notas de investigación</div>
-        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(y.notes)}</p>
-      </div>` : ''}
-
-      ${sourcesHtml}
     `;
 
     function openHistModalForYard(yard) {
@@ -2790,19 +2798,13 @@
     btnToggleSide.textContent = c.side ? 'Desplegar ▾' : 'Contraer ▴';
     btnToggleSide.setAttribute('aria-expanded', String(!c.side));
 
-    // Dynamic responsive width & height so collapsing one block expands the other cleanly!
-    const bothOpen = !c.map && !c.side;
+    // Always full width stacked vertically (map on top, directory/detail below)
     mapBlock.className = [
-      bothOpen ? 'lg:col-span-8' : 'lg:col-span-12',
-      'bg-[var(--card)] border border-[var(--card-border)] rounded-xl overflow-hidden flex flex-col relative',
-      c.map ? '' : 'min-h-[420px] sm:min-h-[520px] lg:min-h-[620px]'
+      'w-full bg-[var(--card)] border border-[var(--card-border)] rounded-xl overflow-hidden flex flex-col relative',
+      c.map ? '' : 'min-h-[420px] sm:min-h-[520px] lg:min-h-[580px]'
     ].filter(Boolean).join(' ');
 
-    sideBlock.className = [
-      bothOpen ? 'lg:col-span-4' : 'lg:col-span-12',
-      'bg-[var(--card)] border border-[var(--card-border)] rounded-xl flex flex-col overflow-hidden',
-      c.side ? '' : 'max-h-[600px] lg:max-h-[680px]'
-    ].filter(Boolean).join(' ');
+    sideBlock.className = 'w-full bg-[var(--card)] border border-[var(--card-border)] rounded-xl flex flex-col overflow-hidden';
 
     // Global "Contraer todo / Desplegar todo" button state
     const allCollapsed = c.kpi && c.map && c.side;
